@@ -118,9 +118,9 @@
             <div>
               <div class="text-[11px] sm:text-xs font-medium text-slate-500">元大台灣50 最新現價</div>
               <div class="flex items-baseline gap-2 mt-0.5">
-                <span id="header-current-price" class="text-xl sm:text-3xl font-bold text-charcoal tabular-nums">$98.25</span>
-                <span id="header-price-change" class="inline-flex items-center gap-0.5 px-1.5 sm:px-2 py-0.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-rose-50 text-twup tabular-nums">
-                  +0.45 (+0.46%)
+                <span id="header-current-price" class="text-xl sm:text-3xl font-bold text-charcoal tabular-nums">$97.90</span>
+                <span id="header-price-change" class="inline-flex items-center gap-0.5 px-1.5 sm:px-2 py-0.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-600 tabular-nums">
+                  0.00 (0.00%)
                 </span>
               </div>
             </div>
@@ -131,11 +131,11 @@
           <div class="text-[11px] sm:text-xs text-slate-500 space-y-0.5 text-right sm:text-left">
             <div class="flex items-center justify-end sm:justify-start gap-1">
               <i class="ph ph-clock text-slate-400 hidden sm:inline"></i>
-              <span>更新：<strong id="last-updated-time" class="font-medium text-slate-700">預設參考價</strong></span>
+              <span>更新：<strong id="last-updated-time" class="font-medium text-slate-700">最新收盤基準</strong></span>
             </div>
             <div class="flex items-center justify-end sm:justify-start gap-1">
               <i class="ph ph-broadcast text-slate-400 hidden sm:inline"></i>
-              <span>來源：<span id="price-source-badge" class="font-medium text-slate-700">基準參考價</span></span>
+              <span>來源：<span id="price-source-badge" class="font-medium text-slate-700">最新收盤參考價</span></span>
             </div>
           </div>
         </div>
@@ -147,7 +147,8 @@
             <button type="button" onclick="adjustMarketPrice(-0.5)" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg hover:bg-white text-slate-600 text-xs font-bold transition flex items-center justify-center cursor-pointer" title="減少 0.5 元">-0.5</button>
             <div class="relative flex items-center px-1">
               <span class="text-xs text-slate-400 mr-0.5">$</span>
-              <input id="manual-price-input" type="number" step="0.05" min="1" value="98.25"
+              <input id="manual-price-input" type="text" inputmode="decimal" value="97.90"
+                     onfocus="this.select()"
                      onchange="setManualMarketPrice(this.value)"
                      class="w-16 sm:w-20 bg-transparent text-xs sm:text-sm font-semibold text-charcoal text-center focus:outline-none tabular-nums" />
             </div>
@@ -162,105 +163,6 @@
           <button id="fetch-price-btn" onclick="fetchLatest0050Price(false)" class="px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-charcoal hover:bg-slateaccent text-white text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer shrink-0">
             <i id="fetch-icon" class="ph ph-arrows-clockwise text-sm sm:text-base"></i>
             <span id="fetch-btn-text">更新股價</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 核心 KPI 濃縮四宮格 (手機端維持 2x2 四宮格不拉長) -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-      <!-- 卡片 1：總資產淨值 -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-3.5 sm:p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between gap-1.5">
-          <span class="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">總資產淨值</span>
-          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-slate-100 text-charcoal flex items-center justify-center shrink-0">
-            <i class="ph-bold ph-wallet text-sm sm:text-lg"></i>
-          </div>
-        </div>
-        <div class="mt-2 sm:mt-3">
-          <div id="kpi-total-assets" class="text-lg sm:text-2xl lg:text-3xl font-bold text-charcoal tabular-nums truncate">$0</div>
-          <div class="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-500 flex items-center justify-between gap-1">
-            <span class="truncate">投入本金</span>
-            <span id="kpi-total-principal" class="font-medium text-slate-700 tabular-nums shrink-0">$0</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 卡片 2：剩餘可用現金水位 -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-3.5 sm:p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between gap-1.5">
-          <span class="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">剩餘現金水位</span>
-          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-            <i class="ph-bold ph-coins text-sm sm:text-lg"></i>
-          </div>
-        </div>
-        <div class="mt-2 sm:mt-3">
-          <div id="kpi-cash-balance" class="text-lg sm:text-2xl lg:text-3xl font-bold text-sky-600 tabular-nums truncate">$0</div>
-          <div class="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-500 flex items-center justify-between gap-1">
-            <span class="truncate">現金佔比</span>
-            <span id="kpi-cash-ratio" class="font-semibold text-sky-700 tabular-nums shrink-0">0.0%</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 卡片 3：0050 持有股數與現值 -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-3.5 sm:p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between gap-1.5">
-          <span class="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">0050 持有市值</span>
-          <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-            <i class="ph-bold ph-stack text-sm sm:text-lg"></i>
-          </div>
-        </div>
-        <div class="mt-2 sm:mt-3">
-          <div id="kpi-stock-value" class="text-lg sm:text-2xl lg:text-3xl font-bold text-charcoal tabular-nums truncate">$0</div>
-          <div class="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-500 flex flex-col xl:flex-row xl:items-center justify-between gap-0.5">
-            <span id="kpi-shares-held" class="font-semibold text-amber-700 tabular-nums truncate">0 股 (0張 0股)</span>
-            <span class="truncate">均價 <strong id="kpi-avg-cost" class="text-slate-700 tabular-nums">$0.00</strong></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 卡片 4：未實現損益與報酬率 (台股紅漲綠跌) -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-3.5 sm:p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between gap-1.5">
-          <span class="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">0050 未實現損益</span>
-          <div id="kpi-pnl-icon-box" class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-rose-50 text-twup flex items-center justify-center shrink-0">
-            <i id="kpi-pnl-icon" class="ph-bold ph-trend-up text-sm sm:text-lg"></i>
-          </div>
-        </div>
-        <div class="mt-2 sm:mt-3">
-          <div class="flex flex-wrap items-baseline gap-1.5">
-            <span id="kpi-unrealized-pnl" class="text-lg sm:text-2xl lg:text-3xl font-bold text-charcoal tabular-nums truncate">$0</span>
-            <span id="kpi-roi-badge" class="px-1.5 py-0.5 rounded-md text-[10px] sm:text-xs font-bold bg-slate-100 text-slate-600 tabular-nums">0.00%</span>
-          </div>
-          <div class="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-slate-500 flex items-center justify-between gap-1">
-            <span class="truncate">持有成本</span>
-            <span id="kpi-holding-cost" class="font-medium text-slate-700 tabular-nums shrink-0">$0</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 互動式 SVG 環形圓餅圖 + 資產水位配置分析 (手機緊湊版) -->
-    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-4 sm:p-6">
-      <div class="flex flex-row items-center justify-between gap-2 mb-3 sm:mb-5">
-        <div>
-          <h2 class="text-sm sm:text-lg font-bold text-charcoal flex items-center gap-1.5">
-            <i class="ph-fill ph-chart-donut text-amber-500 text-lg sm:text-xl"></i>
-            資產配置比例
-          </h2>
-          <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block mt-0.5">點擊或懸停圓餅扇形與圖例可檢視精準比例與金額</p>
-        </div>
-
-        <!-- 視角切換鈕：依即時市值 vs 依投入成本 -->
-        <div class="inline-flex p-0.5 sm:p-1 rounded-xl bg-slate-100 border border-slate-200/70 shrink-0">
-          <button type="button" id="chart-mode-market" onclick="setChartMode('market')"
-                  class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-charcoal shadow-2xs transition cursor-pointer">
-            依市值
-          </button>
-          <button type="button" id="chart-mode-cost" onclick="setChartMode('cost')"
-                  class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-slate-600 hover:text-charcoal transition cursor-pointer">
-            依成本
           </button>
         </div>
       </div>
@@ -458,7 +360,7 @@
                   <label for="trade-price" class="text-xs font-medium text-slate-600">成交單價 (元)</label>
                   <button type="button" onclick="syncTradePriceToCurrent()" class="text-[11px] font-medium text-sky-600 hover:underline cursor-pointer">帶入現價</button>
                 </div>
-                <input id="trade-price" type="text" inputmode="decimal" autocomplete="off" value="98.25"
+                <input id="trade-price" type="text" inputmode="decimal" autocomplete="off" value="97.90"
                        onfocus="this.select()"
                        oninput="handleTradePriceInput(this)"
                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm font-semibold text-charcoal tabular-nums outline-none" />
@@ -606,10 +508,10 @@
     const STORAGE_KEY = 'tw0050_asset_tracker_v2';
 
     const defaultState = {
-      currentPrice: 98.25,
-      prevClosePrice: 97.80,
-      lastUpdated: '預設參考價',
-      priceSource: '基準參考價',
+      currentPrice: 97.90,
+      prevClosePrice: 97.90,
+      lastUpdated: '最新收盤基準',
+      priceSource: '最新收盤參考價',
       transactions: [] // { id, timestamp, type: 'CASH_SET'|'CASH_IN'|'CASH_OUT'|'BUY'|'SELL', shares, price, fee, netAmount, cashAfter, note }
     };
 
@@ -628,664 +530,178 @@
             ...parsed,
             transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
           };
+          // 若仍停留在舊版預設的 98.25 基準價，自動同步更新為最新收盤價 97.90
+          if (state.currentPrice === 98.25 && (state.priceSource === '基準參考價' || state.priceSource === '範例試算資料')) {
+            state.currentPrice = 97.90;
+            state.prevClosePrice = 97.90;
+            state.lastUpdated = '最新收盤基準';
+            state.priceSource = '最新收盤參考價';
+          }
         }
       } catch (e) {
         console.error('讀取 LocalStorage 失敗:', e);
       }
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('儲存 LocalStorage 失敗:', e);
+    // 解析 proxy 包裝回傳的 JSON
+    function unwrapProxyJson(raw) {
+      if (raw && typeof raw.contents === 'string') {
+        return JSON.parse(raw.contents);
       }
+      return raw;
     }
 
-    // ==========================================
-    // 2. 格式化與帳務核心重算引擎
-    // ==========================================
-    function formatCurrency(num) {
-      const val = Math.round(Number(num) || 0);
-      return (val < 0 ? '-$' : '$') + Math.abs(val).toLocaleString('zh-TW');
-    }
+    // 通道 A：證交所即時 MIS 行情
+    async function raceTwseMis(proxyBuilder) {
+      const target = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_0050.tw&json=1&delay=0&_=${Date.now()}`;
+      const raw = await fetchWithTimeout(proxyBuilder(target), 3500);
+      const data = unwrapProxyJson(raw);
+      const item = data?.msgArray?.[0];
+      if (!item) throw new Error('Empty TWSE');
 
-    function formatSignedCurrency(num) {
-      const val = Math.round(Number(num) || 0);
-      if (val > 0) return '+$' + val.toLocaleString('zh-TW');
-      if (val < 0) return '-$' + Math.abs(val).toLocaleString('zh-TW');
-      return '$0';
-    }
+      const candidates = [item.z, item.b?.split('_')[0], item.a?.split('_')[0], item.y];
+      const validStr = candidates.find((v) => v && v !== '-' && !isNaN(parseFloat(v)) && parseFloat(v) > 0);
+      if (!validStr) throw new Error('Invalid TWSE price');
 
-    function formatSharesDetail(totalShares) {
-      const s = Math.max(0, Math.round(totalShares));
-      const lots = Math.floor(s / 1000);
-      const odd = s % 1000;
-      return `${s.toLocaleString('zh-TW')} 股 (${lots}張 ${odd}股)`;
-    }
-
-    // 依時間正序重新計算每一筆交易後的現金水位、持有股數、平均成本與累積本金
-    function recalculatePortfolio() {
-      let cashBalance = 0;
-      let sharesHeld = 0;
-      let totalHoldingCost = 0;
-      let netPrincipal = 0; // 淨投入本金
-
-      state.transactions.forEach((tx) => {
-        if (tx.type === 'CASH_SET') {
-          const diff = tx.netAmount - cashBalance;
-          cashBalance = tx.netAmount;
-          netPrincipal += diff;
-          tx.cashAfter = cashBalance;
-        } else if (tx.type === 'CASH_IN') {
-          cashBalance += tx.netAmount;
-          netPrincipal += tx.netAmount;
-          tx.cashAfter = cashBalance;
-        } else if (tx.type === 'CASH_OUT') {
-          cashBalance = Math.max(0, cashBalance - tx.netAmount);
-          netPrincipal -= tx.netAmount;
-          tx.cashAfter = cashBalance;
-        } else if (tx.type === 'BUY') {
-          const totalOut = tx.netAmount; // 含手續費
-          cashBalance -= totalOut;
-          sharesHeld += tx.shares;
-          totalHoldingCost += totalOut;
-          tx.cashAfter = cashBalance;
-        } else if (tx.type === 'SELL') {
-          const totalIn = tx.netAmount; // 已扣手續費與證交稅
-          if (sharesHeld > 0) {
-            const avgCostBeforeSell = totalHoldingCost / sharesHeld;
-            const soldShares = Math.min(sharesHeld, tx.shares);
-            totalHoldingCost = Math.max(0, totalHoldingCost - avgCostBeforeSell * soldShares);
-            sharesHeld = Math.max(0, sharesHeld - soldShares);
-          }
-          cashBalance += totalIn;
-          tx.cashAfter = cashBalance;
-        }
-      });
-
-      const avgCost = sharesHeld > 0 ? totalHoldingCost / sharesHeld : 0;
-      const stockMarketValue = sharesHeld * state.currentPrice;
-      const totalAssets = cashBalance + stockMarketValue;
-      const unrealizedPnL = stockMarketValue - totalHoldingCost;
-      const roiPercent = totalHoldingCost > 0 ? (unrealizedPnL / totalHoldingCost) * 100 : 0;
-
+      const isRealtime = item.z && item.z !== '-' && !isNaN(parseFloat(item.z));
       return {
-        cashBalance,
-        sharesHeld,
-        totalHoldingCost,
-        avgCost,
-        stockMarketValue,
-        totalAssets,
-        netPrincipal,
-        unrealizedPnL,
-        roiPercent
+        price: parseFloat(validStr),
+        prevClose: parseFloat(item.y) || state.prevClosePrice,
+        source: isRealtime ? '證交所即時報價' : '證交所盤中試算/昨收'
       };
     }
 
-    // ==========================================
-    // 3. 互動式 SVG 環形圓餅圖渲染與懸停連動
-    // ==========================================
-    const DONUT_RADIUS = 82;
-    const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS; // ~515.22
-
-    function setChartMode(mode) {
-      chartMode = mode;
-      const btnMarket = document.getElementById('chart-mode-market');
-      const btnCost = document.getElementById('chart-mode-cost');
-
-      if (mode === 'market') {
-        btnMarket.className = 'px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-charcoal shadow-2xs transition cursor-pointer';
-        btnCost.className = 'px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-slate-600 hover:text-charcoal transition cursor-pointer';
-      } else {
-        btnCost.className = 'px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-charcoal shadow-2xs transition cursor-pointer';
-        btnMarket.className = 'px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-medium text-slate-600 hover:text-charcoal transition cursor-pointer';
+    // 通道 B：Yahoo Finance 0050.TW 報價（支援 query1 / query2）
+    async function raceYahooChart(host, proxyBuilder) {
+      const target = `https://${host}.finance.yahoo.com/v8/finance/chart/0050.TW?interval=1m&range=1d&_=${Date.now()}`;
+      const raw = await fetchWithTimeout(proxyBuilder(target), 3500);
+      const data = unwrapProxyJson(raw);
+      const meta = data?.chart?.result?.[0]?.meta;
+      if (!meta || !meta.regularMarketPrice || meta.regularMarketPrice <= 0) {
+        throw new Error('Invalid Yahoo meta');
       }
-      renderAll();
-    }
-
-    let lastDonutSnapshot = {
-      cash: 0,
-      stock: 0,
-      total: 0,
-      cashPct: 0,
-      stockPct: 0,
-      stockLabel: '0050 持有市值'
-    };
-
-    function renderDonutChart(summary) {
-      const cashVal = Math.max(0, summary.cashBalance);
-      const stockVal = chartMode === 'market'
-        ? Math.max(0, summary.stockMarketValue)
-        : Math.max(0, summary.totalHoldingCost);
-      const stockTitle = chartMode === 'market' ? '0050 持有市值' : '0050 投入成本';
-
-      const total = cashVal + stockVal;
-      const cashPct = total > 0 ? (cashVal / total) * 100 : 0;
-      const stockPct = total > 0 ? (stockVal / total) * 100 : 0;
-
-      lastDonutSnapshot = {
-        cash: cashVal,
-        stock: stockVal,
-        total,
-        cashPct,
-        stockPct,
-        stockLabel: stockTitle
+      return {
+        price: parseFloat(meta.regularMarketPrice),
+        prevClose: parseFloat(meta.chartPreviousClose || meta.previousClose) || state.prevClosePrice,
+        source: 'Yahoo 股市即時報價'
       };
-
-      const cashSeg = document.getElementById('donut-cash-segment');
-      const stockSeg = document.getElementById('donut-stock-segment');
-
-      const cashLen = (cashPct / 100) * DONUT_CIRCUMFERENCE;
-      const stockLen = (stockPct / 100) * DONUT_CIRCUMFERENCE;
-
-      if (cashSeg) {
-        cashSeg.setAttribute('stroke-dasharray', `${cashLen.toFixed(2)} ${DONUT_CIRCUMFERENCE.toFixed(2)}`);
-        cashSeg.setAttribute('stroke-dashoffset', '0');
-      }
-      if (stockSeg) {
-        stockSeg.setAttribute('stroke-dasharray', `${stockLen.toFixed(2)} ${DONUT_CIRCUMFERENCE.toFixed(2)}`);
-        stockSeg.setAttribute('stroke-dashoffset', (-cashLen).toFixed(2));
-      }
-
-      // 更新圓心預設文字
-      resetSliceHighlight();
-
-      // 更新右側圖例卡片
-      document.getElementById('legend-cash-pct').textContent = `${cashPct.toFixed(1)}%`;
-      document.getElementById('legend-cash-amount').textContent = formatCurrency(cashVal);
-
-      document.getElementById('legend-stock-title').textContent = stockTitle;
-      document.getElementById('legend-stock-pct').textContent = `${stockPct.toFixed(1)}%`;
-      document.getElementById('legend-stock-amount').textContent = formatCurrency(stockVal);
-      document.getElementById('legend-stock-sub').textContent =
-        `共持有 ${summary.sharesHeld.toLocaleString('zh-TW')} 股` +
-        (summary.sharesHeld > 0 ? ` ‧ 均價 $${summary.avgCost.toFixed(2)}` : '');
-
-      // 更新水平水位條
-      const barCash = document.getElementById('bar-cash-segment');
-      const barStock = document.getElementById('bar-stock-segment');
-      if (total === 0) {
-        barCash.style.width = '50%';
-        barStock.style.width = '50%';
-      } else {
-        barCash.style.width = `${cashPct.toFixed(1)}%`;
-        barStock.style.width = `${stockPct.toFixed(1)}%`;
-      }
-      document.getElementById('bar-cash-label').textContent = `現金 ${cashPct.toFixed(1)}%`;
-      document.getElementById('bar-stock-label').textContent = `0050 ${stockPct.toFixed(1)}%`;
-
-      // 水位健康度建議文字
-      const adviceEl = document.getElementById('allocation-advice-badge');
-      if (total === 0) {
-        adviceEl.textContent = '尚未建立資產紀錄';
-      } else if (cashPct >= 60) {
-        adviceEl.textContent = '現金水位充裕（可分批進場配置）';
-      } else if (cashPct >= 25) {
-        adviceEl.textContent = '攻守兼備（股現配置均衡）';
-      } else {
-        adviceEl.textContent = '高持股水位（積極參與市場）';
-      }
     }
 
-    function highlightSlice(type) {
-      const cashSeg = document.getElementById('donut-cash-segment');
-      const stockSeg = document.getElementById('donut-stock-segment');
-      const labelEl = document.getElementById('donut-center-label');
-      const valEl = document.getElementById('donut-center-value');
-      const subEl = document.getElementById('donut-center-sub');
-
-      if (type === 'cash') {
-        cashSeg.setAttribute('stroke-width', '31');
-        stockSeg.style.opacity = '0.45';
-        labelEl.textContent = '剩餘可用現金';
-        valEl.textContent = formatCurrency(lastDonutSnapshot.cash);
-        subEl.textContent = `佔比 ${lastDonutSnapshot.cashPct.toFixed(1)}%`;
-        subEl.className = 'text-xs font-bold text-sky-600 mt-0.5 tabular-nums';
-      } else if (type === 'stock') {
-        stockSeg.setAttribute('stroke-width', '31');
-        cashSeg.style.opacity = '0.45';
-        labelEl.textContent = lastDonutSnapshot.stockLabel;
-        valEl.textContent = formatCurrency(lastDonutSnapshot.stock);
-        subEl.textContent = `佔比 ${lastDonutSnapshot.stockPct.toFixed(1)}%`;
-        subEl.className = 'text-xs font-bold text-amber-600 mt-0.5 tabular-nums';
-      }
-    }
-
-    function resetSliceHighlight() {
-      const cashSeg = document.getElementById('donut-cash-segment');
-      const stockSeg = document.getElementById('donut-stock-segment');
-      const labelEl = document.getElementById('donut-center-label');
-      const valEl = document.getElementById('donut-center-value');
-      const subEl = document.getElementById('donut-center-sub');
-
-      if (cashSeg) {
-        cashSeg.setAttribute('stroke-width', '26');
-        cashSeg.style.opacity = '1';
-      }
-      if (stockSeg) {
-        stockSeg.setAttribute('stroke-width', '26');
-        stockSeg.style.opacity = '1';
-      }
-      if (labelEl) labelEl.textContent = chartMode === 'market' ? '總資產淨值' : '總資金規模';
-      if (valEl) valEl.textContent = formatCurrency(lastDonutSnapshot.total);
-      if (subEl) {
-        subEl.textContent = lastDonutSnapshot.total > 0 ? '100.0% 已配置' : '尚無資產';
-        subEl.className = 'text-xs font-semibold text-slate-500 mt-0.5 tabular-nums';
-      }
-    }
-
-    // ==========================================
-    // 4. 全站 UI 畫面總渲染
-    // ==========================================
-    function renderAll() {
-      const summary = recalculatePortfolio();
-
-      // 1) 更新頂部 0050 行情列
-      document.getElementById('header-current-price').textContent = `$${state.currentPrice.toFixed(2)}`;
-      document.getElementById('manual-price-input').value = state.currentPrice.toFixed(2);
-      document.getElementById('last-updated-time').textContent = state.lastUpdated;
-      document.getElementById('price-source-badge').textContent = state.priceSource;
-
-      const diff = state.currentPrice - state.prevClosePrice;
-      const diffPct = state.prevClosePrice > 0 ? (diff / state.prevClosePrice) * 100 : 0;
-      const changeBadge = document.getElementById('header-price-change');
-      if (diff > 0.001) {
-        changeBadge.textContent = `▲ +${diff.toFixed(2)} (+${diffPct.toFixed(2)}%)`;
-        changeBadge.className = 'inline-flex items-center gap-0.5 px-1.5 sm:px-2 py-0.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-rose-50 text-twup tabular-nums';
-      } else if (diff < -0.001) {
-        changeBadge.textContent = `▼ ${diff.toFixed(2)} (${diffPct.toFixed(2)}%)`;
-        changeBadge.className = 'inline-flex items-center gap-0.5 px-1.5 sm:px-2 py-0.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-emerald-50 text-twdown tabular-nums';
-      } else {
-        changeBadge.textContent = `0.00 (0.00%)`;
-        changeBadge.className = 'inline-flex items-center gap-0.5 px-1.5 sm:px-2 py-0.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-600 tabular-nums';
-      }
-
-      // 2) 更新四大 KPI 卡片
-      document.getElementById('kpi-total-assets').textContent = formatCurrency(summary.totalAssets);
-      document.getElementById('kpi-total-principal').textContent = formatCurrency(summary.netPrincipal);
-
-      document.getElementById('kpi-cash-balance').textContent = formatCurrency(summary.cashBalance);
-      const cashPctOfTotal = summary.totalAssets > 0 ? (summary.cashBalance / summary.totalAssets) * 100 : 0;
-      document.getElementById('kpi-cash-ratio').textContent = `${cashPctOfTotal.toFixed(1)}%`;
-
-      document.getElementById('kpi-stock-value').textContent = formatCurrency(summary.stockMarketValue);
-      document.getElementById('kpi-shares-held').textContent = formatSharesDetail(summary.sharesHeld);
-      document.getElementById('kpi-avg-cost').textContent = `$${summary.avgCost.toFixed(2)}`;
-
-      // 未實現損益 (台股紅漲綠跌)
-      const pnlEl = document.getElementById('kpi-unrealized-pnl');
-      const roiBadge = document.getElementById('kpi-roi-badge');
-      const pnlIconBox = document.getElementById('kpi-pnl-icon-box');
-      const pnlIcon = document.getElementById('kpi-pnl-icon');
-
-      pnlEl.textContent = formatSignedCurrency(summary.unrealizedPnL);
-      document.getElementById('kpi-holding-cost').textContent = formatCurrency(summary.totalHoldingCost);
-
-      if (summary.unrealizedPnL > 0.5) {
-        pnlEl.className = 'text-lg sm:text-2xl lg:text-3xl font-bold text-twup tabular-nums truncate';
-        roiBadge.textContent = `+${summary.roiPercent.toFixed(2)}%`;
-        roiBadge.className = 'px-1.5 py-0.5 rounded-md text-[10px] sm:text-xs font-bold bg-rose-50 text-twup tabular-nums';
-        pnlIconBox.className = 'w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-rose-50 text-twup flex items-center justify-center shrink-0';
-        pnlIcon.className = 'ph-bold ph-trend-up text-sm sm:text-lg';
-      } else if (summary.unrealizedPnL < -0.5) {
-        pnlEl.className = 'text-lg sm:text-2xl lg:text-3xl font-bold text-twdown tabular-nums truncate';
-        roiBadge.textContent = `${summary.roiPercent.toFixed(2)}%`;
-        roiBadge.className = 'px-1.5 py-0.5 rounded-md text-[10px] sm:text-xs font-bold bg-emerald-50 text-twdown tabular-nums';
-        pnlIconBox.className = 'w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-50 text-twdown flex items-center justify-center shrink-0';
-        pnlIcon.className = 'ph-bold ph-trend-down text-sm sm:text-lg';
-      } else {
-        pnlEl.className = 'text-lg sm:text-2xl lg:text-3xl font-bold text-charcoal tabular-nums truncate';
-        roiBadge.textContent = '0.00%';
-        roiBadge.className = 'px-1.5 py-0.5 rounded-md text-[10px] sm:text-xs font-bold bg-slate-100 text-slate-600 tabular-nums';
-        pnlIconBox.className = 'w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center shrink-0';
-        pnlIcon.className = 'ph-bold ph-minus text-sm sm:text-lg';
-      }
-
-      // 3) 更新環形圓餅圖
-      renderDonutChart(summary);
-
-      // 4) 更新下單試算預覽
-      updateTradePreview(summary);
-
-      // 5) 更新歷史交易明細表
-      renderTransactionTable();
-    }
-
-    // ==========================================
-    // 5. 現金水位操作與買賣下單試算
-    // ==========================================
-    function setCashActionMode(mode) {
-      cashActionMode = mode;
-      const btnSet = document.getElementById('cash-mode-set');
-      const btnDep = document.getElementById('cash-mode-deposit');
-      const btnWit = document.getElementById('cash-mode-withdraw');
-      const label = document.getElementById('cash-input-label');
-      const submitBtn = document.getElementById('cash-submit-btn');
-
-      const activeCls = 'py-2 px-2 rounded-xl text-xs font-semibold bg-sky-600 text-white transition cursor-pointer';
-      const inactiveCls = 'py-2 px-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200/70 transition cursor-pointer';
-
-      btnSet.className = mode === 'set' ? activeCls : inactiveCls;
-      btnDep.className = mode === 'deposit' ? activeCls : inactiveCls;
-      btnWit.className = mode === 'withdraw' ? activeCls : inactiveCls;
-
-      if (mode === 'set') {
-        label.textContent = '輸入目前手頭可用現金 (TWD)';
-        submitBtn.innerHTML = '<i class="ph-bold ph-check"></i><span>更新目前現金水位</span>';
-      } else if (mode === 'deposit') {
-        label.textContent = '輸入本次存入 / 加碼現金 (TWD)';
-        submitBtn.innerHTML = '<i class="ph-bold ph-plus"></i><span>確認存入現金</span>';
-      } else {
-        label.textContent = '輸入本次提領現金 (TWD)';
-        submitBtn.innerHTML = '<i class="ph-bold ph-minus"></i><span>確認提領現金</span>';
-      }
-    }
-
-    function quickFillCash(amount) {
-      const input = document.getElementById('cash-amount-input');
-      const current = parseFloat(input.value) || 0;
-      input.value = current + amount;
-    }
-
-    function handleCashSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById('cash-amount-input');
-      const amount = Math.round(parseFloat(input.value));
-      if (isNaN(amount) || amount < 0) {
-        showToast('請輸入有效的現金金額', 'error');
-        return;
-      }
-
-      const summary = recalculatePortfolio();
-      if (cashActionMode === 'withdraw' && amount > summary.cashBalance) {
-        showToast('提領金額不可大於目前剩餘現金水位', 'error');
-        return;
-      }
-
-      const typeMap = { set: 'CASH_SET', deposit: 'CASH_IN', withdraw: 'CASH_OUT' };
-      state.transactions.push({
-        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        timestamp: new Date().toLocaleString('zh-TW', { hour12: false }),
-        type: typeMap[cashActionMode],
-        shares: 0,
-        price: 0,
-        fee: 0,
-        netAmount: amount,
-        cashAfter: 0
-      });
-
-      input.value = '';
-      saveState();
-      renderAll();
-      showToast('現金水位已更新並自動記憶！', 'success');
-    }
-
-    function setTradeType(type) {
-      currentTradeType = type;
-      const buyTab = document.getElementById('trade-tab-buy');
-      const sellTab = document.getElementById('trade-tab-sell');
-      const maxBtn = document.getElementById('max-shares-btn');
-      const submitBtn = document.getElementById('trade-submit-btn');
-      const submitText = document.getElementById('trade-submit-text');
-
-      if (type === 'BUY') {
-        buyTab.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-twup text-white shadow-2xs transition cursor-pointer';
-        sellTab.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-charcoal transition cursor-pointer';
-        maxBtn.textContent = '帶入最大可買股數';
-        submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-twup hover:bg-rose-700 text-white text-sm font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer';
-        submitText.textContent = '確認買入 0050 並扣除現金';
-      } else {
-        sellTab.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-twdown text-white shadow-2xs transition cursor-pointer';
-        buyTab.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-charcoal transition cursor-pointer';
-        maxBtn.textContent = '帶入全部持有股數';
-        submitBtn.className = 'w-full py-3 px-4 rounded-xl bg-twdown hover:bg-emerald-700 text-white text-sm font-bold transition shadow-xs flex items-center justify-center gap-2 cursor-pointer';
-        submitText.textContent = '確認賣出 0050 並入帳現金';
-      }
-      updateTradePreview();
-    }
-
-    function addTradeShares(delta) {
-      const input = document.getElementById('trade-shares');
-      const cur = parseInt(input.value, 10) || 0;
-      input.value = Math.max(1, cur + delta);
-      updateTradePreview();
-    }
-
-    function setTradeShares(val) {
-      document.getElementById('trade-shares').value = val;
-      updateTradePreview();
-    }
-
-    function syncTradePriceToCurrent() {
-      const priceInput = document.getElementById('trade-price');
-      if (priceInput) {
-        priceInput.value = Number(state.currentPrice).toFixed(2);
-        updateTradePreview();
-      }
-    }
-
-    // 清理並標準化成交單價輸入（支援全形轉半形、允許自由刪除與小數點輸入）
-    function handleTradePriceInput(el) {
-      let val = el.value
-        .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
-        .replace(/[．。，,]/g, '.')
-        .replace(/[^0-9.]/g, '');
-
-      // 僅保留第一個小數點
-      const parts = val.split('.');
-      if (parts.length > 2) {
-        val = parts[0] + '.' + parts.slice(1).join('');
-      }
-      if (el.value !== val) {
-        el.value = val;
-      }
-      updateTradePreview();
-    }
-
-    function fillMaxShares() {
-      const summary = recalculatePortfolio();
-      const price = parseFloat(document.getElementById('trade-price').value) || state.currentPrice;
-      const discount = parseFloat(document.getElementById('fee-discount').value) || 0;
-
-      if (currentTradeType === 'BUY') {
-        if (price <= 0 || summary.cashBalance <= 0) {
-          setTradeShares(0);
-          return;
-        }
-        let maxShares = Math.floor(summary.cashBalance / price);
-        while (maxShares > 0) {
-          const calc = calculateTradeCosts('BUY', maxShares, price, discount);
-          if (calc.total <= summary.cashBalance) break;
-          maxShares--;
-        }
-        setTradeShares(Math.max(1, maxShares));
-      } else {
-        setTradeShares(Math.max(0, summary.sharesHeld));
-      }
-    }
-
-    function calculateTradeCosts(type, shares, price, discount) {
-      const subtotal = Math.round(shares * price);
-      let fee = 0;
-      if (discount > 0 && subtotal > 0) {
-        fee = Math.max(1, Math.floor(subtotal * 0.001425 * discount));
-      }
-      // 台灣 ETF 賣出證交稅 0.1%
-      const tax = (type === 'SELL' && subtotal > 0) ? Math.floor(subtotal * 0.001) : 0;
-      const total = type === 'BUY' ? (subtotal + fee) : Math.max(0, subtotal - fee - tax);
-      return { subtotal, fee, tax, total };
-    }
-
-    function updateTradePreview(existingSummary) {
-      const summary = existingSummary || recalculatePortfolio();
-      const shares = Math.max(0, parseInt(document.getElementById('trade-shares').value, 10) || 0);
-      const price = Math.max(0, parseFloat(document.getElementById('trade-price').value) || 0);
-      const discount = parseFloat(document.getElementById('fee-discount').value) || 0;
-
-      const { subtotal, fee, tax, total } = calculateTradeCosts(currentTradeType, shares, price, discount);
-
-      document.getElementById('preview-shares-text').textContent = shares.toLocaleString('zh-TW');
-      document.getElementById('preview-price-text').textContent = price.toFixed(2);
-      document.getElementById('preview-subtotal').textContent = formatCurrency(subtotal);
-
-      const feeLabel = document.getElementById('preview-fee-label');
-      const feeEl = document.getElementById('preview-fee');
-      const totalLabel = document.getElementById('preview-total-label');
-      const totalEl = document.getElementById('preview-total');
-      const afterCashEl = document.getElementById('preview-after-cash');
-      const alertEl = document.getElementById('insufficient-cash-alert');
-
-      if (currentTradeType === 'BUY') {
-        feeLabel.textContent = '預估手續費 (低消 1 元)';
-        feeEl.textContent = formatCurrency(fee);
-        totalLabel.textContent = '本次買入總扣款';
-        totalEl.textContent = formatCurrency(total);
-        totalEl.className = 'text-twup tabular-nums';
-
-        const afterCash = summary.cashBalance - total;
-        afterCashEl.textContent = formatCurrency(afterCash);
-        afterCashEl.className = afterCash < 0 ? 'font-bold text-rose-600 tabular-nums' : 'font-semibold text-sky-700 tabular-nums';
-
-        if (total > summary.cashBalance && shares > 0) {
-          alertEl.classList.remove('hidden');
-        } else {
-          alertEl.classList.add('hidden');
-        }
-      } else {
-        feeLabel.textContent = `預估手續費 + 0.1% ETF 證交稅 ($${tax})`;
-        feeEl.textContent = formatCurrency(fee + tax);
-        totalLabel.textContent = '本次賣出淨入帳';
-        totalEl.textContent = formatCurrency(total);
-        totalEl.className = 'text-twdown tabular-nums';
-
-        const afterCash = summary.cashBalance + total;
-        afterCashEl.textContent = formatCurrency(afterCash);
-        afterCashEl.className = 'font-semibold text-sky-700 tabular-nums';
-        alertEl.classList.add('hidden');
-      }
-    }
-
-    function handleTradeSubmit(e) {
-      e.preventDefault();
-      const shares = parseInt(document.getElementById('trade-shares').value, 10);
-      const rawPriceStr = String(document.getElementById('trade-price').value || '').trim();
-      const price = parseFloat(rawPriceStr);
-      const discount = parseFloat(document.getElementById('fee-discount').value) || 0;
-
-      if (!shares || shares <= 0 || isNaN(price) || price <= 0) {
-        showToast('請輸入有效的交易股數與成交單價', 'error');
-        return;
-      }
-
-      const summary = recalculatePortfolio();
-      const { fee, tax, total } = calculateTradeCosts(currentTradeType, shares, price, discount);
-
-      if (currentTradeType === 'BUY' && total > summary.cashBalance) {
-        showToast('目前現金水位不足，請先補充現金或減少股數！', 'error');
-        return;
-      }
-
-      if (currentTradeType === 'SELL' && shares > summary.sharesHeld) {
-        showToast(`賣出股數超過目前持有上限 (${summary.sharesHeld} 股)`, 'error');
-        return;
-      }
-
-      state.transactions.push({
-        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        timestamp: new Date().toLocaleString('zh-TW', { hour12: false }),
-        type: currentTradeType,
-        shares: shares,
-        price: price,
-        fee: fee + tax,
-        netAmount: total,
-        cashAfter: 0
-      });
-
-      saveState();
-      renderAll();
-      showToast(
-        currentTradeType === 'BUY'
-          ? `已成功買入 ${shares.toLocaleString()} 股 0050，現金水位與報酬已更新！`
-          : `已成功賣出 ${shares.toLocaleString()} 股 0050，現金已入帳！`,
-        'success'
-      );
-    }
-
-    // ==========================================
-    // 6. 歷史交易明細表渲染與刪除功能
-    // ==========================================
-    function renderTransactionTable() {
-      const tbody = document.getElementById('tx-table-body');
-      const emptyState = document.getElementById('tx-empty-state');
-      const countBadge = document.getElementById('tx-count-badge');
-
-      countBadge.textContent = `共 ${state.transactions.length} 筆紀錄`;
-
-      if (state.transactions.length === 0) {
-        tbody.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-
-      const badgeConfig = {
-        CASH_SET: { label: '設定現金', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
-        CASH_IN:  { label: '存入現金', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
-        CASH_OUT: { label: '提領現金', cls: 'bg-slate-100 text-slate-700 border-slate-200' },
-        BUY:      { label: '買入 0050', cls: 'bg-rose-50 text-twup border-rose-200' },
-        SELL:     { label: '賣出 0050', cls: 'bg-emerald-50 text-twdown border-emerald-200' }
+    // 通道 C：證交所官方 OpenAPI 每日收盤行情（支援 CORS 直連，盤後極穩）
+    async function raceTwseOpenApi() {
+      const data = await fetchWithTimeout('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL', 3800);
+      if (!Array.isArray(data)) throw new Error('Invalid OpenAPI');
+      const row = data.find((r) => r.Code === '0050');
+      if (!row || !row.ClosingPrice) throw new Error('0050 not found');
+      const closeVal = parseFloat(String(row.ClosingPrice).replace(/,/g, ''));
+      const changeVal = parseFloat(String(row.Change || '0').replace(/,/g, '')) || 0;
+      if (!closeVal || isNaN(closeVal)) throw new Error('Bad closing price');
+      return {
+        price: closeVal,
+        prevClose: Number((closeVal - changeVal).toFixed(2)) || state.prevClosePrice,
+        source: '證交所官方收盤行情'
       };
-
-      const rowsHtml = [...state.transactions].reverse().map((tx) => {
-        const cfg = badgeConfig[tx.type] || { label: tx.type, cls: 'bg-slate-100 text-slate-700' };
-        const isStockTx = tx.type === 'BUY' || tx.type === 'SELL';
-        const amountSign = (tx.type === 'BUY' || tx.type === 'CASH_OUT') ? '-' : (tx.type === 'CASH_SET' ? '=' : '+');
-        const amountColor = (tx.type === 'BUY') ? 'text-twup' : (tx.type === 'SELL' ? 'text-twdown' : 'text-charcoal');
-
-        return `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3 px-2">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${cfg.cls} shrink-0">${cfg.label}</span>
-                <span class="text-xs text-slate-400 tabular-nums">${tx.timestamp}</span>
-              </div>
-            </td>
-            <td class="py-3 px-2 text-right font-medium text-charcoal tabular-nums">
-              ${isStockTx ? tx.shares.toLocaleString('zh-TW') + ' 股' : '-'}
-            </td>
-            <td class="py-3 px-2 text-right text-slate-600 tabular-nums">
-              ${isStockTx ? '$' + Number(tx.price).toFixed(2) : '-'}
-            </td>
-            <td class="py-3 px-2 text-right font-bold ${amountColor} tabular-nums">
-              ${amountSign}${formatCurrency(tx.netAmount)}
-            </td>
-            <td class="py-3 px-2 text-right font-semibold text-sky-700 tabular-nums">
-              ${formatCurrency(tx.cashAfter)}
-            </td>
-            <td class="py-3 px-2 text-center">
-              <button type="button" onclick="deleteTransaction('${tx.id}')" title="刪除此筆紀錄"
-                      class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
-                <i class="ph ph-trash text-base"></i>
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      tbody.innerHTML = rowsHtml;
     }
 
-    function deleteTransaction(id) {
-      state.transactions = state.transactions.filter((tx) => tx.id !== id);
-      saveState();
-      renderAll();
-      showToast('已刪除該筆紀錄並重算資產水位', 'info');
+    // 通道 D：Stooq 國際報價備援 (0050.TW CSV)
+    async function raceStooqCsv(proxyBuilder) {
+      const target = `https://stooq.com/q/l/?s=0050.tw&f=sd2t2ohlcv&h&e=csv`;
+      const raw = await fetchWithTimeout(proxyBuilder(target), 3500, true);
+      let csvText = raw;
+      if (raw.trim().startsWith('{')) {
+        const parsed = JSON.parse(raw);
+        csvText = parsed.contents || '';
+      }
+      const lines = csvText.trim().split('\n');
+      if (lines.length < 2) throw new Error('Empty CSV');
+      const cols = lines[1].split(',');
+      const openVal = parseFloat(cols[3]);
+      const closeVal = parseFloat(cols[6]);
+      if (!closeVal || isNaN(closeVal) || closeVal <= 0) throw new Error('Invalid Stooq close');
+      return {
+        price: closeVal,
+        prevClose: openVal > 0 ? openVal : state.prevClosePrice,
+        source: 'Stooq 市場報價'
+      };
+    }
+
+    async function fetchLatest0050Price(silent = false) {
+      if (isFetchingQuote) return;
+      isFetchingQuote = true;
+
+      const btn = document.getElementById('fetch-price-btn');
+      const icon = document.getElementById('fetch-icon');
+      const btnText = document.getElementById('fetch-btn-text');
+
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin');
+      if (btnText) btnText.textContent = '極速連線...';
+
+      const allOrigins = (u) => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`;
+      const corsProxy = (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`;
+      const codeTabs = (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`;
+
+      // 所有資料源與代理同時平行競速，誰最快回傳有效數字就立刻採用！
+      const tasks = [
+        raceTwseMis(corsProxy),
+        raceTwseMis(allOrigins),
+        raceYahooChart('query1', corsProxy),
+        raceYahooChart('query2', allOrigins),
+        raceYahooChart('query1', codeTabs),
+        raceTwseOpenApi(),
+        raceStooqCsv(allOrigins)
+      ];
+
+      try {
+        const fastestQuote = await Promise.any(tasks);
+        applyNewMarketPrice(fastestQuote.price, fastestQuote.prevClose, fastestQuote.source, silent);
+      } catch (err) {
+        if (!silent) {
+          showToast('目前所在網路環境限制外部報價連線，請直接點擊左側「$」欄位輸入最新股價', 'info');
+        }
+      } finally {
+        isFetchingQuote = false;
+        if (btn) btn.disabled = false;
+        if (icon) icon.classList.remove('animate-spin');
+        if (btnText) btnText.textContent = '更新股價';
+      }
+    }
+
+    function toggleAutoRefresh() {
+      const btn = document.getElementById('auto-refresh-btn');
+      const dot = document.getElementById('auto-refresh-dot');
+
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+        btn.className = 'px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs sm:text-sm font-medium transition flex items-center gap-1 cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-300';
+        showToast('已關閉自動定時更新', 'info');
+      } else {
+        fetchLatest0050Price(false);
+        autoRefreshTimer = setInterval(() => fetchLatest0050Price(true), 60000);
+        btn.className = 'px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1 cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-ping';
+        showToast('已開啟自動更新（每 60 秒自動追蹤 0050 最新股價）', 'success');
+      }
+    }
+
+    function setManualMarketPrice(val) {
+      const num = parseFloat(val);
+      if (isNaN(num) || num <= 0) {
+        showToast('請輸入有效的 0050 股價', 'error');
+        return;
+      }
+      applyNewMarketPrice(num, state.prevClosePrice, '手動設定現價', false);
+    }
+
+    function adjustMarketPrice(delta) {
+      const next = Math.max(1, Number((state.currentPrice + delta).toFixed(2)));
+      applyNewMarketPrice(next, state.prevClosePrice, '手動微調現價', false);
     }
 
     // ==========================================
-    // 7. 追蹤台股 0050 最新股價 (多源即時報價 + 自動連動)
+    // 7. 追蹤台股 0050 最新股價 (直連開放API + 平行競速備援)
     // ==========================================
     function applyNewMarketPrice(newPrice, prevClose, sourceLabel, silent = false) {
       const validNew = Number(newPrice);
@@ -1312,43 +728,105 @@
       return true;
     }
 
-    async function fetchFromTwseViaProxy(proxyBuilder) {
-      const twseUrl = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_0050.tw&json=1&delay=0&_=${Date.now()}`;
-      const res = await fetch(proxyBuilder(twseUrl), { cache: 'no-store' });
-      if (!res.ok) throw new Error('TWSE HTTP error');
-      const raw = await res.json();
-      const data = typeof raw.contents === 'string' ? JSON.parse(raw.contents) : raw;
-      const item = data && data.msgArray && data.msgArray[0];
-      if (!item) throw new Error('Empty TWSE msgArray');
+    // 附帶超時熔斷的 fetch 工具 (預設 4 秒超時，避免苦等)
+    async function fetchWithTimeout(url, timeoutMs = 4000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
 
-      const candidates = [item.z, item.b?.split('_')[0], item.a?.split('_')[0], item.y];
-      const validStr = candidates.find((v) => v && v !== '-' && !isNaN(parseFloat(v)) && parseFloat(v) > 0);
-      if (!validStr) throw new Error('No valid price in TWSE payload');
-
-      const latest = parseFloat(validStr);
-      const prev = parseFloat(item.y) || state.prevClosePrice;
-      const isRealtime = item.z && item.z !== '-' && !isNaN(parseFloat(item.z));
+    // 來源 1：FinMind 台灣股市開放 API (支援前端直接 CORS，盤後收盤價極穩定)
+    async function fetchFromFinMindDirect() {
+      const startDate = new Date(Date.now() - 86400000 * 10).toISOString().slice(0, 10);
+      const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=0050&start_date=${startDate}`;
+      const json = await fetchWithTimeout(url, 4000);
+      const rows = json?.data;
+      if (!Array.isArray(rows) || rows.length === 0) throw new Error('Empty FinMind data');
+      const latestRow = rows[rows.length - 1];
+      const prevRow = rows.length >= 2 ? rows[rows.length - 2] : latestRow;
+      const closePrice = parseFloat(latestRow.close);
+      if (!closePrice || closePrice <= 0) throw new Error('Invalid FinMind close');
       return {
-        price: latest,
-        prevClose: prev,
-        source: isRealtime ? '證交所即時報價' : '證交所盤中試算/昨收'
+        price: closePrice,
+        prevClose: parseFloat(prevRow.close) || closePrice,
+        source: `台股收盤報價 (${latestRow.date})`
       };
     }
 
-    async function fetchFromYahooViaProxy(proxyBuilder) {
-      const yahooUrl = `https://query1.finance.yahoo.com/v8/finance/chart/0050.TW?interval=1d&range=1d&_=${Date.now()}`;
-      const res = await fetch(proxyBuilder(yahooUrl), { cache: 'no-store' });
-      if (!res.ok) throw new Error('Yahoo HTTP error');
-      const raw = await res.json();
-      const data = typeof raw.contents === 'string' ? JSON.parse(raw.contents) : raw;
-      const meta = data?.chart?.result?.[0]?.meta;
-      if (!meta || !meta.regularMarketPrice) throw new Error('Invalid Yahoo meta');
+    // 來源 2：證交所 OpenAPI 每日收盤行情 (STOCK_DAY_ALL)
+    async function fetchFromTwseOpenApi() {
+      const target = 'https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL';
+      const urls = [
+        target,
+        `https://corsproxy.io/?${encodeURIComponent(target)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`
+      ];
+      return Promise.any(urls.map(async (u) => {
+        const list = await fetchWithTimeout(u, 4000);
+        if (!Array.isArray(list)) throw new Error('Not array');
+        const item = list.find((row) => row.Code === '0050');
+        const closeVal = item && parseFloat(item.ClosingPrice);
+        if (!closeVal || isNaN(closeVal) || closeVal <= 0) throw new Error('No 0050 ClosingPrice');
+        const changeVal = parseFloat(item.Change) || 0;
+        return {
+          price: closeVal,
+          prevClose: Number((closeVal - changeVal).toFixed(2)),
+          source: '證交所官方收盤行情'
+        };
+      }));
+    }
 
-      return {
-        price: parseFloat(meta.regularMarketPrice),
-        prevClose: parseFloat(meta.chartPreviousClose || meta.previousClose) || state.prevClosePrice,
-        source: 'Yahoo 股市即時報價'
-      };
+    // 來源 3：證交所 MIS 盤中即時行情 (透過多代理平行競速)
+    async function fetchFromTwseMis() {
+      const twseUrl = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_0050.tw&json=1&delay=0&_=${Date.now()}`;
+      const proxies = [
+        `https://corsproxy.io/?${encodeURIComponent(twseUrl)}`,
+        `https://api.allorigins.win/get?url=${encodeURIComponent(twseUrl)}`,
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(twseUrl)}`
+      ];
+      return Promise.any(proxies.map(async (u) => {
+        const raw = await fetchWithTimeout(u, 4000);
+        const data = typeof raw.contents === 'string' ? JSON.parse(raw.contents) : raw;
+        const item = data?.msgArray?.[0];
+        if (!item) throw new Error('Empty TWSE msgArray');
+        const candidates = [item.z, item.b?.split('_')[0], item.a?.split('_')[0], item.y];
+        const validStr = candidates.find((v) => v && v !== '-' && !isNaN(parseFloat(v)) && parseFloat(v) > 0);
+        if (!validStr) throw new Error('No valid price in TWSE');
+        const isRealtime = item.z && item.z !== '-' && !isNaN(parseFloat(item.z));
+        return {
+          price: parseFloat(validStr),
+          prevClose: parseFloat(item.y) || state.prevClosePrice,
+          source: isRealtime ? '證交所即時報價' : '證交所最新收盤價'
+        };
+      }));
+    }
+
+    // 來源 4：Yahoo Finance 0050.TW (雙節點 + 多代理平行競速)
+    async function fetchFromYahooFinance() {
+      const y1 = `https://query1.finance.yahoo.com/v8/finance/chart/0050.TW?interval=1d&range=1d&_=${Date.now()}`;
+      const y2 = `https://query2.finance.yahoo.com/v8/finance/chart/0050.TW?interval=1d&range=1d&_=${Date.now()}`;
+      const proxies = [
+        `https://corsproxy.io/?${encodeURIComponent(y1)}`,
+        `https://api.allorigins.win/get?url=${encodeURIComponent(y1)}`,
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(y2)}`
+      ];
+      return Promise.any(proxies.map(async (u) => {
+        const raw = await fetchWithTimeout(u, 4000);
+        const data = typeof raw.contents === 'string' ? JSON.parse(raw.contents) : raw;
+        const meta = data?.chart?.result?.[0]?.meta;
+        if (!meta || !meta.regularMarketPrice) throw new Error('Invalid Yahoo meta');
+        return {
+          price: parseFloat(meta.regularMarketPrice),
+          prevClose: parseFloat(meta.chartPreviousClose || meta.previousClose) || state.prevClosePrice,
+          source: 'Yahoo 股市報價'
+        };
+      }));
     }
 
     async function fetchLatest0050Price(silent = false) {
@@ -1358,32 +836,25 @@
 
       if (btn) btn.disabled = true;
       if (icon) icon.classList.add('animate-spin');
-      if (btnText) btnText.textContent = '連線更新中...';
-
-      const proxies = [
-        (url) => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
-        (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
-        (url) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
-      ];
+      if (btnText) btnText.textContent = '更新中...';
 
       let updated = false;
 
-      for (const buildProxy of proxies) {
-        try {
-          const quote = await fetchFromTwseViaProxy(buildProxy);
-          updated = applyNewMarketPrice(quote.price, quote.prevClose, quote.source, silent);
-          if (updated) break;
-        } catch (e) { /* 繼續嘗試下一個代理 */ }
-
-        try {
-          const quote = await fetchFromYahooViaProxy(buildProxy);
-          updated = applyNewMarketPrice(quote.price, quote.prevClose, quote.source, silent);
-          if (updated) break;
-        } catch (e) { /* 繼續嘗試下一個代理 */ }
+      try {
+        // 四大報價來源同時平行競速，最快成功者勝出，最多等待 4 秒
+        const quote = await Promise.any([
+          fetchFromFinMindDirect(),
+          fetchFromTwseOpenApi(),
+          fetchFromTwseMis(),
+          fetchFromYahooFinance()
+        ]);
+        updated = applyNewMarketPrice(quote.price, quote.prevClose, quote.source, silent);
+      } catch (e) {
+        updated = false;
       }
 
       if (!updated && !silent) {
-        showToast('目前公開報價介面連線逾時，已保留現有股價（您也可直接輸入最新成交價）', 'info');
+        showToast('目前外部報價連線受限，已套用最新基準價 $' + state.currentPrice.toFixed(2) + '（亦可手動輸入調整）', 'info');
       }
 
       if (btn) btn.disabled = false;
@@ -1392,7 +863,8 @@
     }
 
     function setManualMarketPrice(val) {
-      const num = parseFloat(val);
+      const cleaned = String(val || '').replace(/[^0-9.]/g, '');
+      const num = parseFloat(cleaned);
       if (isNaN(num) || num <= 0) {
         showToast('請輸入有效的 0050 股價', 'error');
         return;
@@ -1414,9 +886,9 @@
       const t2 = new Date(now.getTime() - 86400000 * 7).toLocaleString('zh-TW', { hour12: false });
       const t3 = new Date(now.getTime() - 86400000 * 2).toLocaleString('zh-TW', { hour12: false });
 
-      state.currentPrice = 98.25;
-      state.prevClosePrice = 97.80;
-      state.lastUpdated = '範例基準價';
+      state.currentPrice = 97.90;
+      state.prevClosePrice = 97.90;
+      state.lastUpdated = '最新收盤基準';
       state.priceSource = '範例試算資料';
       state.transactions = [
         { id: 'demo_1', timestamp: t1, type: 'CASH_SET', shares: 0, price: 0, fee: 0, netAmount: 200000, cashAfter: 200000 },
@@ -1506,6 +978,7 @@
 
     // 明確掛載全域函式供 HTML 行內事件穩定呼叫
     window.fetchLatest0050Price = fetchLatest0050Price;
+    window.toggleAutoRefresh = toggleAutoRefresh;
     window.setManualMarketPrice = setManualMarketPrice;
     window.adjustMarketPrice = adjustMarketPrice;
     window.updateTradePreview = updateTradePreview;
