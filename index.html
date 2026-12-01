@@ -1065,4 +1065,440 @@
     }
 
     function fillMaxShares() {
-// ... existing code ... -->
+      const summary = recalculatePortfolio();
+      const price = parseFloat(document.getElementById('trade-price').value) || state.currentPrice;
+      const discount = parseFloat(document.getElementById('fee-discount').value) || 0;
+
+      if (currentTradeType === 'BUY') {
+        if (price <= 0 || summary.cashBalance <= 0) {
+          setTradeShares(0);
+          return;
+        }
+        let maxShares = Math.floor(summary.cashBalance / price);
+        while (maxShares > 0) {
+          const calc = calculateTradeCosts('BUY', maxShares, price, discount);
+          if (calc.total <= summary.cashBalance) break;
+          maxShares--;
+        }
+        setTradeShares(Math.max(1, maxShares));
+      } else {
+        setTradeShares(Math.max(0, summary.sharesHeld));
+      }
+    }
+
+    function calculateTradeCosts(type, shares, price, discount) {
+      const subtotal = Math.round(shares * price);
+      let fee = 0;
+      if (discount > 0 && subtotal > 0) {
+        fee = Math.max(1, Math.floor(subtotal * 0.001425 * discount));
+      }
+      // 台灣 ETF 賣出證交稅 0.1%
+      const tax = (type === 'SELL' && subtotal > 0) ? Math.floor(subtotal * 0.001) : 0;
+      const total = type === 'BUY' ? (subtotal + fee) : Math.max(0, subtotal - fee - tax);
+      return { subtotal, fee, tax, total };
+    }
+
+    function updateTradePreview(existingSummary) {
+      const summary = existingSummary || recalculatePortfolio();
+      const shares = Math.max(0, parseInt(document.getElementById('trade-shares').value, 10) || 0);
+      const price = Math.max(0, parseFloat(document.getElementById('trade-price').value) || 0);
+      const discount = parseFloat(document.getElementById('fee-discount').value) || 0;
+
+      const { subtotal, fee, tax, total } = calculateTradeCosts(currentTradeType, shares, price, discount);
+
+      document.getElementById('preview-shares-text').textContent = shares.toLocaleString('zh-TW');
+      document.getElementById('preview-price-text').textContent = price.toFixed(2);
+      document.getElementById('preview-subtotal').textContent = formatCurrency(subtotal);
+
+      const feeLabel = document.getElementById('preview-fee-label');
+      const feeEl = document.getElementById('preview-fee');
+      const totalLabel = document.getElementById('preview-total-label');
+      const totalEl = document.getElementById('preview-total');
+      const afterCashEl = document.getElementById('preview-after-cash');
+      const alertEl = document.getElementById('insufficient-cash-alert');
+
+      if (currentTradeType === 'BUY') {
+        feeLabel.textContent = '預估手續費 (低消 1 元)';
+        feeEl.textContent = formatCurrency(fee);
+        totalLabel.textContent = '本次買入總扣款';
+        totalEl.textContent = formatCurrency(total);
+        totalEl.className = 'text-twup tabular-nums';
+
+        const afterCash = summary.cashBalance - total;
+        afterCashEl.textContent = formatCurrency(afterCash);
+        afterCashEl.className = afterCash < 0 ? 'font-bold text-rose-600 tabular-nums' : 'font-semibold text-sky-700 tabular-nums';
+
+        if (total > summary.cashBalance && shares > 0) {
+          alertEl.classList.remove('hidden');
+        } else {
+          alertEl.classList.add('hidden');
+        }
+      } else {
+        feeLabel.textContent = `預估手續費 + 0.1% ETF 證交稅 ($${tax})`;
+        feeEl.textContent = formatCurrency(fee + tax);
+        totalLabel.textContent = '本次賣出淨入帳';
+        totalEl.textContent = formatCurrency(total);
+        totalEl.className = 'text-twdown tabular-nums';
+
+        const afterCash = summary.cashBalance + total;
+        afterCashEl.textContent = formatCurrency(afterCash);
+        afterCashEl.className = 'font-semibold text-sky-700 tabular-nums';
+        alertEl.classList.add('hidden');
+      }
+    }
+
+    function handleTradeSubmit(e) {
+      e.preventDefault();
+      const shares = parseInt(document.getElementById('trade-shares').value, 10);
+      const price = parseFloat(document.getElementById('trade-price').value);
+      const discount = parseFloat(document.getElementById('fee-discount').value) || 0;
+
+      if (!shares || shares <= 0 || !price || price <= 0) {
+        showToast('請輸入有效的交易股數與成交單價', 'error');
+        return;
+      }
+
+      const summary = recalculatePortfolio();
+      const { fee, tax, total } = calculateTradeCosts(currentTradeType, shares, price, discount);
+
+      if (currentTradeType === 'BUY' && total > summary.cashBalance) {
+        showToast('目前現金水位不足，請先補充現金或減少股數！', 'error');
+        return;
+      }
+
+      if (currentTradeType === 'SELL' && shares > summary.sharesHeld) {
+        showToast(`賣出股數超過目前持有上限 (${summary.sharesHeld} 股)`, 'error');
+        return;
+      }
+
+      state.transactions.push({
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        timestamp: new Date().toLocaleString('zh-TW', { hour12: false }),
+        type: currentTradeType,
+        shares: shares,
+        price: price,
+        fee: fee + tax,
+        netAmount: total,
+        cashAfter: 0
+      });
+
+      saveState();
+      renderAll();
+      showToast(
+        currentTradeType === 'BUY'
+          ? `已成功買入 ${shares.toLocaleString()} 股 0050，現金水位與報酬已更新！`
+          : `已成功賣出 ${shares.toLocaleString()} 股 0050，現金已入帳！`,
+        'success'
+      );
+    }
+
+    // ==========================================
+    // 6. 歷史交易明細表渲染與刪除功能
+    // ==========================================
+    function renderTransactionTable() {
+      const tbody = document.getElementById('tx-table-body');
+      const emptyState = document.getElementById('tx-empty-state');
+      const countBadge = document.getElementById('tx-count-badge');
+
+      countBadge.textContent = `共 ${state.transactions.length} 筆紀錄`;
+
+      if (state.transactions.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      const badgeConfig = {
+        CASH_SET: { label: '設定現金', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+        CASH_IN:  { label: '存入現金', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+        CASH_OUT: { label: '提領現金', cls: 'bg-slate-100 text-slate-700 border-slate-200' },
+        BUY:      { label: '買入 0050', cls: 'bg-rose-50 text-twup border-rose-200' },
+        SELL:     { label: '賣出 0050', cls: 'bg-emerald-50 text-twdown border-emerald-200' }
+      };
+
+      const rowsHtml = [...state.transactions].reverse().map((tx) => {
+        const cfg = badgeConfig[tx.type] || { label: tx.type, cls: 'bg-slate-100 text-slate-700' };
+        const isStockTx = tx.type === 'BUY' || tx.type === 'SELL';
+        const amountSign = (tx.type === 'BUY' || tx.type === 'CASH_OUT') ? '-' : (tx.type === 'CASH_SET' ? '=' : '+');
+        const amountColor = (tx.type === 'BUY') ? 'text-twup' : (tx.type === 'SELL' ? 'text-twdown' : 'text-charcoal');
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${cfg.cls} shrink-0">${cfg.label}</span>
+                <span class="text-xs text-slate-400 tabular-nums">${tx.timestamp}</span>
+              </div>
+            </td>
+            <td class="py-3 px-2 text-right font-medium text-charcoal tabular-nums">
+              ${isStockTx ? tx.shares.toLocaleString('zh-TW') + ' 股' : '-'}
+            </td>
+            <td class="py-3 px-2 text-right text-slate-600 tabular-nums">
+              ${isStockTx ? '$' + Number(tx.price).toFixed(2) : '-'}
+            </td>
+            <td class="py-3 px-2 text-right font-bold ${amountColor} tabular-nums">
+              ${amountSign}${formatCurrency(tx.netAmount)}
+            </td>
+            <td class="py-3 px-2 text-right font-semibold text-sky-700 tabular-nums">
+              ${formatCurrency(tx.cashAfter)}
+            </td>
+            <td class="py-3 px-2 text-center">
+              <button type="button" onclick="deleteTransaction('${tx.id}')" title="刪除此筆紀錄"
+                      class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                <i class="ph ph-trash text-base"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.innerHTML = rowsHtml;
+    }
+
+    function deleteTransaction(id) {
+      state.transactions = state.transactions.filter((tx) => tx.id !== id);
+      saveState();
+      renderAll();
+      showToast('已刪除該筆紀錄並重算資產水位', 'info');
+    }
+
+    // ==========================================
+    // 7. 追蹤台股 0050 最新股價 (多源即時報價 + 自動連動)
+    // ==========================================
+    function applyNewMarketPrice(newPrice, prevClose, sourceLabel, silent = false) {
+      const validNew = Number(newPrice);
+      if (!validNew || isNaN(validNew) || validNew <= 0) return false;
+
+      state.currentPrice = Number(validNew.toFixed(2));
+      if (prevClose && !isNaN(prevClose) && prevClose > 0) {
+        state.prevClosePrice = Number(Number(prevClose).toFixed(2));
+      }
+      state.lastUpdated = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+      state.priceSource = sourceLabel;
+
+      const manualInput = document.getElementById('manual-price-input');
+      const tradePriceInput = document.getElementById('trade-price');
+      if (manualInput) manualInput.value = state.currentPrice.toFixed(2);
+      if (tradePriceInput) tradePriceInput.value = state.currentPrice.toFixed(2);
+
+      saveState();
+      renderAll();
+
+      if (!silent) {
+        showToast(`0050 最新現價已更新為 $${state.currentPrice.toFixed(2)}（${sourceLabel}）`, 'success');
+      }
+      return true;
+    }
+
+    async function fetchFromTwseViaProxy(proxyBuilder) {
+      const twseUrl = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_0050.tw&json=1&delay=0&_=${Date.now()}`;
+      const res = await fetch(proxyBuilder(twseUrl), { cache: 'no-store' });
+      if (!res.ok) throw new Error('TWSE HTTP error');
+      const raw = await res.json();
+      const data = typeof raw.contents === 'string' ? JSON.parse(raw.contents) : raw;
+      const item = data && data.msgArray && data.msgArray[0];
+      if (!item) throw new Error('Empty TWSE msgArray');
+
+      const candidates = [item.z, item.b?.split('_')[0], item.a?.split('_')[0], item.y];
+      const validStr = candidates.find((v) => v && v !== '-' && !isNaN(parseFloat(v)) && parseFloat(v) > 0);
+      if (!validStr) throw new Error('No valid price in TWSE payload');
+
+      const latest = parseFloat(validStr);
+      const prev = parseFloat(item.y) || state.prevClosePrice;
+      const isRealtime = item.z && item.z !== '-' && !isNaN(parseFloat(item.z));
+      return {
+        price: latest,
+        prevClose: prev,
+        source: isRealtime ? '證交所即時報價' : '證交所盤中試算/昨收'
+      };
+    }
+
+    async function fetchFromYahooViaProxy(proxyBuilder) {
+      const yahooUrl = `https://query1.finance.yahoo.com/v8/finance/chart/0050.TW?interval=1d&range=1d&_=${Date.now()}`;
+      const res = await fetch(proxyBuilder(yahooUrl), { cache: 'no-store' });
+      if (!res.ok) throw new Error('Yahoo HTTP error');
+      const raw = await res.json();
+      const data = typeof raw.contents === 'string' ? JSON.parse(raw.contents) : raw;
+      const meta = data?.chart?.result?.[0]?.meta;
+      if (!meta || !meta.regularMarketPrice) throw new Error('Invalid Yahoo meta');
+
+      return {
+        price: parseFloat(meta.regularMarketPrice),
+        prevClose: parseFloat(meta.chartPreviousClose || meta.previousClose) || state.prevClosePrice,
+        source: 'Yahoo 股市即時報價'
+      };
+    }
+
+    async function fetchLatest0050Price(silent = false) {
+      const btn = document.getElementById('fetch-price-btn');
+      const icon = document.getElementById('fetch-icon');
+      const btnText = document.getElementById('fetch-btn-text');
+
+      if (btn) btn.disabled = true;
+      if (icon) icon.classList.add('animate-spin');
+      if (btnText) btnText.textContent = '連線更新中...';
+
+      const proxies = [
+        (url) => `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`,
+        (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+        (url) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
+      ];
+
+      let updated = false;
+
+      for (const buildProxy of proxies) {
+        try {
+          const quote = await fetchFromTwseViaProxy(buildProxy);
+          updated = applyNewMarketPrice(quote.price, quote.prevClose, quote.source, silent);
+          if (updated) break;
+        } catch (e) { /* 繼續嘗試下一個代理 */ }
+
+        try {
+          const quote = await fetchFromYahooViaProxy(buildProxy);
+          updated = applyNewMarketPrice(quote.price, quote.prevClose, quote.source, silent);
+          if (updated) break;
+        } catch (e) { /* 繼續嘗試下一個代理 */ }
+      }
+
+      if (!updated && !silent) {
+        showToast('目前公開報價介面連線逾時，已保留現有股價（您也可直接輸入最新成交價）', 'info');
+      }
+
+      if (btn) btn.disabled = false;
+      if (icon) icon.classList.remove('animate-spin');
+      if (btnText) btnText.textContent = '更新股價';
+    }
+
+    function setManualMarketPrice(val) {
+      const num = parseFloat(val);
+      if (isNaN(num) || num <= 0) {
+        showToast('請輸入有效的 0050 股價', 'error');
+        return;
+      }
+      applyNewMarketPrice(num, state.prevClosePrice, '手動設定現價', false);
+    }
+
+    function adjustMarketPrice(delta) {
+      const next = Math.max(1, Number((state.currentPrice + delta).toFixed(2)));
+      applyNewMarketPrice(next, state.prevClosePrice, '手動微調現價', false);
+    }
+
+    // ==========================================
+    // 8. 範例帳目、JSON 匯出匯入與重置控制
+    // ==========================================
+    function loadDemoScenario() {
+      const now = new Date();
+      const t1 = new Date(now.getTime() - 86400000 * 14).toLocaleString('zh-TW', { hour12: false });
+      const t2 = new Date(now.getTime() - 86400000 * 7).toLocaleString('zh-TW', { hour12: false });
+      const t3 = new Date(now.getTime() - 86400000 * 2).toLocaleString('zh-TW', { hour12: false });
+
+      state.currentPrice = 98.25;
+      state.prevClosePrice = 97.80;
+      state.lastUpdated = '範例基準價';
+      state.priceSource = '範例試算資料';
+      state.transactions = [
+        { id: 'demo_1', timestamp: t1, type: 'CASH_SET', shares: 0, price: 0, fee: 0, netAmount: 200000, cashAfter: 200000 },
+        { id: 'demo_2', timestamp: t2, type: 'BUY', shares: 800, price: 94.50, fee: 30, netAmount: 75630, cashAfter: 124370 },
+        { id: 'demo_3', timestamp: t3, type: 'BUY', shares: 500, price: 96.20, fee: 19, netAmount: 48119, cashAfter: 76251 }
+      ];
+
+      document.getElementById('trade-price').value = state.currentPrice.toFixed(2);
+      saveState();
+      renderAll();
+      showToast('已載入 20 萬資金分批買入 0050 範例帳目！', 'success');
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `0050_asset_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出 JSON 備份檔案！', 'success');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.transactions)) {
+            throw new Error('格式不符');
+          }
+          state = { ...defaultState, ...parsed };
+          saveState();
+          renderAll();
+          showToast('已成功還原備份紀錄！', 'success');
+        } catch (err) {
+          showToast('匯入失敗：請確認選擇正確的備份 JSON 檔案', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetAll() {
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      renderAll();
+      closeResetModal();
+      showToast('已清空所有記憶資料並恢復初始狀態', 'info');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-slate-900 text-white border-emerald-500/40',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      const icons = {
+        success: 'ph-check-circle text-emerald-400',
+        error: 'ph-warning-circle text-white',
+        info: 'ph-info text-sky-400'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i class="ph-bold ${icons[type] || icons.info} text-base shrink-0"></i><span>${message}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // 明確掛載全域函式供 HTML 行內事件穩定呼叫
+    window.fetchLatest0050Price = fetchLatest0050Price;
+    window.setManualMarketPrice = setManualMarketPrice;
+    window.adjustMarketPrice = adjustMarketPrice;
+    window.updateTradePreview = updateTradePreview;
+    window.syncTradePriceToCurrent = syncTradePriceToCurrent;
+
+    // 網頁初始化：載入記憶資料、渲染畫面並背景靜默更新一次最新股價
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      const tradePriceInput = document.getElementById('trade-price');
+      if (tradePriceInput) tradePriceInput.value = state.currentPrice.toFixed(2);
+      renderAll();
+      fetchLatest0050Price(true);
+    });
+  </script>
+</body>
+</html>
