@@ -458,8 +458,9 @@
                   <label for="trade-price" class="text-xs font-medium text-slate-600">成交單價 (元)</label>
                   <button type="button" onclick="syncTradePriceToCurrent()" class="text-[11px] font-medium text-sky-600 hover:underline cursor-pointer">帶入現價</button>
                 </div>
-                <input id="trade-price" type="number" step="any" min="0.01" inputmode="decimal" value="98.25" required
-                       oninput="updateTradePreview()"
+                <input id="trade-price" type="text" inputmode="decimal" autocomplete="off" value="98.25"
+                       onfocus="this.select()"
+                       oninput="handleTradePriceInput(this)"
                        class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 text-sm font-semibold text-charcoal tabular-nums outline-none" />
               </div>
               <div>
@@ -1064,6 +1065,24 @@
       }
     }
 
+    // 清理並標準化成交單價輸入（支援全形轉半形、允許自由刪除與小數點輸入）
+    function handleTradePriceInput(el) {
+      let val = el.value
+        .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/[．。，,]/g, '.')
+        .replace(/[^0-9.]/g, '');
+
+      // 僅保留第一個小數點
+      const parts = val.split('.');
+      if (parts.length > 2) {
+        val = parts[0] + '.' + parts.slice(1).join('');
+      }
+      if (el.value !== val) {
+        el.value = val;
+      }
+      updateTradePreview();
+    }
+
     function fillMaxShares() {
       const summary = recalculatePortfolio();
       const price = parseFloat(document.getElementById('trade-price').value) || state.currentPrice;
@@ -1150,10 +1169,11 @@
     function handleTradeSubmit(e) {
       e.preventDefault();
       const shares = parseInt(document.getElementById('trade-shares').value, 10);
-      const price = parseFloat(document.getElementById('trade-price').value);
+      const rawPriceStr = String(document.getElementById('trade-price').value || '').trim();
+      const price = parseFloat(rawPriceStr);
       const discount = parseFloat(document.getElementById('fee-discount').value) || 0;
 
-      if (!shares || shares <= 0 || !price || price <= 0) {
+      if (!shares || shares <= 0 || isNaN(price) || price <= 0) {
         showToast('請輸入有效的交易股數與成交單價', 'error');
         return;
       }
@@ -1490,6 +1510,7 @@
     window.adjustMarketPrice = adjustMarketPrice;
     window.updateTradePreview = updateTradePreview;
     window.syncTradePriceToCurrent = syncTradePriceToCurrent;
+    window.handleTradePriceInput = handleTradePriceInput;
 
     // 網頁初始化：載入記憶資料、渲染畫面並背景靜默更新一次最新股價
     window.addEventListener('DOMContentLoaded', () => {
